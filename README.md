@@ -14,7 +14,7 @@
 | [Практика по архитектуре](docs/02-architecture.md) | **Для ознакомления — следующее занятие** | После изучения ООП и архитектуры перенести первый тест на Page Object и добавить два сценария | Три независимых теста, включая вход через API с фикстурой |
 | [Лабораторная работа](docs/03-laboratory.md) | **Для ознакомления — после блока практик** | Проверить создание объявлений и избранное, реализовать подготовку и очистку данных | 10 UI-тестов: 5 на публикацию объявления и 5 на избранное |
 
-Каталоги pages, helpers, configs и fixtures создавайте по мере выполнения соответствующих заданий. Для первой практики достаточно tests/empty-login.spec.js.
+Каталоги pages, helpers, configs и fixtures созданы для практики по архитектуре. Тест первой практики перенесён в tests/practice/login.spec.js.
 
 ## Подготовка
 
@@ -52,20 +52,73 @@ npm test -- --ui
 npm run report
 ```
 
-В исходном tests/empty-login.spec.js оставлен throw с сообщением TODO. До реализации сценария запуск завершится этой ошибкой. Замените заготовку своим тестом и удалите throw.
+Тест пустой формы реализован и перенесён в tests/practice/login.spec.js. Учебные TODO и throw удалены.
 
 При падении Playwright сохраняет screenshot и trace в test-results. В HTML-отчёте можно открыть trace; локально его также можно посмотреть командой `npx playwright show-trace`, указав путь к trace.zip. Результаты запусков и данные сессии исключены из Git.
 
 ## Первая практика
 
-В [tests/empty-login.spec.js](tests/empty-login.spec.js) реализуйте **один test()**:
+В [tests/practice/login.spec.js](tests/practice/login.spec.js) сохранён тест первой практики:
 
 1. Откройте главную страницу.
 2. Откройте форму входа.
 3. Отправьте форму с пустыми email и паролем.
 4. Проверьте сообщения **«Email обязателен»** и **«Пароль обязателен»**.
 
-Все пять TODO относятся к одному тесту. Локаторы найдите самостоятельно в DevTools. Подробности и критерии готовности — в [задании первой практики](docs/01-first-test.md).
+Локаторы найдены на стенде. Подробности и критерии готовности — в [задании первой практики](docs/01-first-test.md).
+
+## Практика по архитектуре UI-тестов
+
+Реализованы три независимых сценария в `tests/practice/login.spec.js`:
+
+1. **Пустая форма** — проверка сообщений «Email обязателен» и «Пароль обязателен».
+2. **Вход через API** — подготовка авторизованной страницы и проверка email учебного аккаунта в профиле.
+3. **Регистрация** — создание пользователя через форму и проверка его email в профиле. Для каждого запуска генерируется уникальный email.
+
+Каждый тест разделён на Arrange, Act и Assert. Локаторы и действия вынесены в Page Object, проверки результата находятся в тестах.
+
+### Структура
+
+- `pages/basePage.js` — хранение страницы браузера и открытие пути.
+- `pages/mainPage.js` — открытие формы входа и профиля через меню.
+- `pages/loginPopupPage.js` — отправка формы входа, локаторы ошибок и переход к регистрации.
+- `pages/profilePage.js` — локатор email в профиле.
+- `pages/registrationPage.js` — заполнение и отправка формы регистрации.
+- `helpers/auth.js` — вход через API и установка сессии в localStorage.
+- `fixtures/auth.fixture.js` — фикстура `authedPage`.
+- `configs/environment.js` — адрес стенда и загрузка учётных данных.
+- `tests/practice/login.spec.js` — сценарии и проверки.
+
+### Настройки
+
+Используется Node.js 24 LTS. Скопируйте `.env.example` в `.env` и заполните `E2E_USER_EMAIL` и `E2E_USER_PASSWORD` данными учебного аккаунта Testboard.
+
+Адрес стенда задаётся через `BASE_URL`. По умолчанию используется `https://testboard.avito.com`.
+
+Файл `.env` исключён из Git. Гостевые сценарии могут запускаться без него.
+
+### Запуск
+
+Команды выполняются из корня проекта. Для PowerShell используется `npm.cmd`.
+
+```powershell
+# Все сценарии практики
+npm.cmd test -- tests/practice
+
+# Каждый сценарий отдельно
+npm.cmd test -- tests/practice -g "Пустая форма"
+npm.cmd test -- tests/practice -g "Вход через API"
+npm.cmd test -- tests/practice -g "Регистрация"
+
+# Весь набор три раза — ожидается 9 passed
+npm.cmd test -- tests/practice --repeat-each=3
+
+# Запуск с видимым браузером
+npm.cmd test -- tests/practice --headed
+
+# Открытие HTML-отчёта
+npm.cmd run report
+```
 
 ## Сохранение работы
 
@@ -73,8 +126,9 @@ npm run report
 
 ```bash
 git status
-git add tests/empty-login.spec.js
-git commit -m "Add first UI test"
+git add pages helpers fixtures configs tests playwright.config.js README.md
+git diff --cached
+git commit -m "Add Page Objects and independent UI scenarios"
 git push origin main
 git rev-parse HEAD
 ```

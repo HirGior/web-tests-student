@@ -1,3 +1,4 @@
+import { baseURL } from './configs/environment.js';
 import { defineConfig, devices } from '@playwright/test';
 
 export default defineConfig({
@@ -9,7 +10,7 @@ export default defineConfig({
   expect: { timeout: 10_000 },
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
-    baseURL: 'https://testboard.avito.com',
+    baseURL,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
   },
