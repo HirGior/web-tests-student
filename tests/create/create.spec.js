@@ -34,9 +34,12 @@ test('Публикация объявления отображается в пр
   );
   await form.submit();
   const response = await responsePromise;
+  if (!response.ok()) {
+    throw new Error(`Ошибка публикации: HTTP ${response.status()}. Ответ сервера: ${await response.text()}`);
+  }
   const ad = advertisements.rememberCreated(await response.json());
   // Assert
-  expect(response.ok(), 'Публикация должна завершиться успешным ответом API').toBe(true);
+
   expect(creationRequests, 'Должен отправиться один запрос публикации').toHaveLength(1);
   await expect(form.form, 'После публикации форма должна закрыться').toBeHidden();
 
