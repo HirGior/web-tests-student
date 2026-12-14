@@ -42,5 +42,6 @@ export class RegistrationPage extends BasePage {
 
   async submit() {
     await this.submitButton.click();
+    await this.page.waitForURL('/');
   }
 }
